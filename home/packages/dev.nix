@@ -13,6 +13,8 @@
 
     onefetch
 
+    repomix
+
     # Translator
     dialect
 
