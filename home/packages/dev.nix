@@ -11,6 +11,8 @@
 
     nixfmt
 
+    onefetch
+
     # Translator
     dialect
 
