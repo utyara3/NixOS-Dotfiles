@@ -128,9 +128,11 @@ in
       appearance = {
         prefer_no_csd = true;
 
-        border_width = 2;
+        # border_width = 2;
+        border_width = 1;
         outer_border_width = 0;
-        corner_radius = 18;
+        # corner_radius = 18;
+        corner_radius = 0;
 
         shadow = {
           enabled = true;
@@ -257,7 +259,8 @@ in
         }
       ];
 
-      layout.gap = 18;
+      # layout.gap = 18;
+      layout.gap = 0;
 
       # Подключаем динамическую палитру Noctalia,
       # если её файл существует.
