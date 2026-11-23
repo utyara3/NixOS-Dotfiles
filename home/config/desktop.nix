@@ -2,7 +2,7 @@ let
   apps = {
     terminal = "kitty";
     vpn = "happ";
-    fileManagerFirst = "kitty -e yazi";
+    fileManagerFirst = "luciole";
     fileManagerSecond = "thunar";
     browser = "zen-beta";
   };

@@ -20,6 +20,7 @@
     ./desktop/audio.nix
     ./desktop/fonts.nix
     ./desktop/umbriel.nix
+    ./desktop/luciole.nix
 
     # Services
     ./services/virtualisation.nix
