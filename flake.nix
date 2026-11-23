@@ -20,6 +20,8 @@
 
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
+    luciole.url = "github:noctalia-dev/luciole";
+
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -69,6 +71,7 @@
 
             inputs.noctalia.nixosModules.default
             inputs.umbriel.nixosModules.default
+            inputs.luciole.nixosModules.default
 
             "${inputs.happ-nixos}/happ-module.nix"
 

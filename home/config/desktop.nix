@@ -2,8 +2,8 @@ let
   apps = {
     terminal = "kitty";
     vpn = "happ";
-    fileManager = "kitty -e yazi";
-    fileManagerGui = "thunar";
+    fileManagerFirst = "kitty -e yazi";
+    fileManagerSecond = "thunar";
     browser = "zen-beta";
   };
 in
@@ -57,12 +57,12 @@ in
       command = [
         "sh"
         "-c"
-        apps.fileManager
+        apps.fileManagerFirst
       ];
     }
     {
       key = "Mod+Shift+E";
-      command = [ apps.fileManagerGui ];
+      command = [ apps.fileManagerSecond ];
     }
     {
       key = "Mod+B";

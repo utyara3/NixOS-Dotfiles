@@ -30,6 +30,7 @@
     ./services/minecraft-lan.nix
     ./services/flatpak.nix
     ./services/postgresql.nix
+    ./services/gvfs.nix
   ];
 
   nix.settings = {
