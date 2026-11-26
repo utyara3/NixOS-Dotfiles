@@ -128,8 +128,7 @@ in
       appearance = {
         prefer_no_csd = true;
 
-        # border_width = 2;
-        border_width = 1;
+        border_width = 2;
         outer_border_width = 0;
         # corner_radius = 18;
         corner_radius = 0;
