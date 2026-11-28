@@ -15,6 +15,8 @@
 
     repomix
 
+    ansible
+
     # Translator
     dialect
 
