@@ -33,6 +33,7 @@ in
     iw
     nix-output-monitor
     nvd
+    tcpdump
 
     # Wayland essentials
     wl-clipboard
