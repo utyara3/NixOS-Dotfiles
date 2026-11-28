@@ -9,29 +9,99 @@ pkgs.writeScriptBin "copy" ''
   # Добавляем wl-clipboard в PATH скрипта
   PATH="${pkgs.wl-clipboard}/bin:$PATH"
 
-  # Проверяем, передан ли файл
-  if [ -z "''${1:-}" ]; then
-      echo "Ошибка: Укажите файл."
-      echo "Использование: copy <файл>"
-      exit 1
+  usage() {
+    cat <<'EOF'
+  Использование: copy [ОПЦИИ] <файл|директория>...
+
+  Копирует в буфер обмена содержимое файлов вместе с их полными путями.
+  Формат каждой записи:
+
+    === <полный путь> ===
+    <содержимое>
+
+  Опции:
+    -r, --recursive   Рекурсивно обходить директории
+    -q, --quiet       Не выводить содержимое в терминал
+    -h, --help        Показать эту справку
+    --                Конец опций (дальше — только имена файлов)
+  EOF
+  }
+
+  RECURSIVE=0
+  QUIET=0
+  TARGETS=()
+
+  # Разбор аргументов
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -r|--recursive) RECURSIVE=1; shift ;;
+      -q|--quiet)     QUIET=1; shift ;;
+      -h|--help)      usage; exit 0 ;;
+      --)             shift; TARGETS+=("$@"); break ;;
+      -*)             echo "Ошибка: неизвестная опция '$1'" >&2; usage >&2; exit 1 ;;
+      *)              TARGETS+=("$1"); shift ;;
+    esac
+  done
+
+  if [ ''${#TARGETS[@]} -eq 0 ]; then
+    echo "Ошибка: укажите файл или директорию." >&2
+    usage >&2
+    exit 1
   fi
 
-  SOURCE_FILE="$1"
+  FILES=()
 
-  # Проверяем существование файла
-  if [ ! -f "$SOURCE_FILE" ]; then
-      echo "Ошибка: Файл '$SOURCE_FILE' не найден."
+  # Собираем список реальных файлов
+  for target in "''${TARGETS[@]}"; do
+    if [ -f "$target" ]; then
+      FILES+=("$target")
+    elif [ -d "$target" ]; then
+      if [ "$RECURSIVE" -eq 1 ]; then
+        while IFS= read -r -d "" f; do
+          FILES+=("$f")
+        done < <(find -- "$target" -type f -print0 | sort -z)
+      else
+        echo "Ошибка: '$target' — директория. Используйте -r." >&2
+        exit 1
+      fi
+    elif [ -e "$target" ]; then
+      echo "Ошибка: '$target' не является обычным файлом или директорией." >&2
       exit 1
+    else
+      echo "Ошибка: '$target' не существует." >&2
+      exit 1
+    fi
+  done
+
+  if [ ''${#FILES[@]} -eq 0 ]; then
+    echo "Ошибка: не найдено файлов для обработки." >&2
+    exit 1
   fi
 
-  # Получаем абсолютный путь и имя файла
-  FULL_PATH=$(realpath "$SOURCE_FILE")
-  FILE_NAME=$(basename "$SOURCE_FILE")
+  # Формирование одной записи
+  render_entry() {
+    local f="$1"
+    local real
+    real=$(realpath -- "$f")
+    printf '=== %s ===\n' "$real"
+    cat -- "$f"
+    printf '\n'
+  }
 
-  # Выводим в терминал полный путь и содержимое
-  echo "$FULL_PATH"
-  cat "$SOURCE_FILE"
+  # Собираем общий вывод во временный файл,
+  # чтобы гарантировать одинаковое содержимое для терминала и буфера
+  buf=$(mktemp)
+  trap 'rm -f "$buf"' EXIT
 
-  # Копируем в буфер обмена wl-copy сразу И имя, И содержимое
-  (echo -e "$FULL_PATH\n"; cat "$SOURCE_FILE") | wl-copy
+  for f in "''${FILES[@]}"; do
+    render_entry "$f" >> "$buf"
+  done
+
+  if [ "$QUIET" -eq 0 ]; then
+    cat "$buf"
+  fi
+
+  wl-copy < "$buf"
+
+  echo "Скопировано файлов в буфер обмена: ''${#FILES[@]}" >&2
 ''

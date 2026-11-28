@@ -11,8 +11,6 @@ pkgs.writeScriptBin "nr" ''
 
   JQ="${jq}"
   CONFIG_DIR="/home/utyara3/nixos-config"
-  ACTION="''${1:-switch}"
-  shift || true
 
   # ---- visual -------------------------------------------------------
   if [ -t 2 ]; then
@@ -43,6 +41,62 @@ pkgs.writeScriptBin "nr" ''
     if [ "$s" -ge 60 ]; then printf '%dm %ds' $(( s / 60 )) $(( s % 60 ))
     else printf '%ds' "$s"; fi
   }
+  usage() {
+    cat >&2 <<EOF
+  Usage: nr [ACTION] [OPTIONS] [-- nh-args...]
+
+  ACTION: switch (default) | boot | test | build | dry-activate
+
+  Options (handled by nr):
+    -m, --message TEXT   Commit description (extra paragraph in commit body)
+    -h, --help           Show this help
+
+  Anything nr does not recognise is passed through to: nh os ACTION ...
+  Use -- to end nr's option parsing.
+  EOF
+  }
+
+  # ---- arg parsing --------------------------------------------------
+  ACTION=""
+  COMMIT_DESC=""
+  NH_ARGS=()
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -h|--help)
+        usage; exit 0 ;;
+      -m|--message)
+        [ $# -ge 2 ] || die "option $1 requires an argument"
+        COMMIT_DESC="$2"
+        shift 2
+        ;;
+      --message=*)
+        COMMIT_DESC="''${1#--message=}"
+        shift
+        ;;
+      --)
+        shift
+        if [ -z "$ACTION" ] && [ $# -gt 0 ]; then
+          ACTION="$1"; shift
+        fi
+        NH_ARGS+=("$@")
+        break
+        ;;
+      -*)
+        NH_ARGS+=("$1")
+        shift
+        ;;
+      *)
+        if [ -z "$ACTION" ]; then
+          ACTION="$1"
+        else
+          NH_ARGS+=("$1")
+        fi
+        shift
+        ;;
+    esac
+  done
+  ACTION="''${ACTION:-switch}"
 
   # ---- validate -----------------------------------------------------
   case "$ACTION" in
@@ -95,6 +149,17 @@ pkgs.writeScriptBin "nr" ''
 
   # ---- [1/5] preflight ---------------------------------------------
   step 1 "Preflight"
+
+  # предупредим сразу, если -m некуда девать
+  case "$ACTION" in
+    switch|boot) ;;
+    *)
+      if [ -n "$COMMIT_DESC" ]; then
+        warn "-m/--message ignored: action '$ACTION' does not create a commit"
+      fi
+      ;;
+  esac
+
   IS_GIT=false
   if in_git; then
     IS_GIT=true
@@ -143,10 +208,11 @@ pkgs.writeScriptBin "nr" ''
   step 4 "Rebuild"
   kv "action" "$ACTION"
   [ -n "''${PREV_GEN:-}" ] && kv "from gen" "$PREV_GEN"
+  [ -n "$COMMIT_DESC" ] && kv "message" "$COMMIT_DESC"
   echo >&2
   hr
   echo >&2
-  if ! nh os "$ACTION" "$@"; then
+  if ! nh os "$ACTION" "''${NH_ARGS[@]}"; then
     echo >&2
     hr
     die "nixos rebuild failed — changes left staged"
@@ -190,21 +256,35 @@ pkgs.writeScriptBin "nr" ''
             COMMIT_MSG="nixos: $ACTION ($(date '+%Y-%m-%d %H:%M'))"
           fi
 
-          if [ -n "$NVD_OUT" ]; then
-            git commit -q -m "$COMMIT_MSG" -m "$NVD_OUT"
-          else
-            git commit -q -m "$COMMIT_MSG"
+          # тело коммита: пользовательское описание, затем nvd diff
+          COMMIT_ARGS=(-m "$COMMIT_MSG")
+          if [ -n "$COMMIT_DESC" ]; then
+            COMMIT_ARGS+=(-m "$COMMIT_DESC")
           fi
+          if [ -n "$NVD_OUT" ]; then
+            COMMIT_ARGS+=(-m "$NVD_OUT")
+          fi
+
+          git commit -q "''${COMMIT_ARGS[@]}"
           COMMIT_HASH=$(git rev-parse --short HEAD)
           kv "committed" "$COMMIT_HASH" "$GRN"
           printf '  %s%-18s%s %s\n' "$DIM" "" "$RESET" "$COMMIT_MSG" >&2
+          if [ -n "$COMMIT_DESC" ]; then
+            printf '  %s%-18s%s %s\n' "$DIM" "" "$RESET" "$COMMIT_DESC" >&2
+          fi
         else
           info "no configuration changes — commit skipped"
+          if [ -n "$COMMIT_DESC" ]; then
+            warn "commit description provided but no changes to commit"
+          fi
         fi
       fi
       ;;
     *)
       info "action '$ACTION' creates no new generation — commit skipped"
+      if [ -n "$COMMIT_DESC" ]; then
+        warn "commit description provided but not used (no commit for '$ACTION')"
+      fi
       ;;
   esac
 
