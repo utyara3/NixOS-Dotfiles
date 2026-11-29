@@ -45,13 +45,9 @@
       url = "github:gmodena/nix-flatpak";
     };
 
-    voxtype = {
-      url = "github:peteonrails/voxtype";
-    };
-
-    nectarlink = {
-      url = "github:thtbee/nectarlink";
-    };
+    # voxtype = {
+    #   url = "github:peteonrails/voxtype";
+    # };
   };
 
   outputs =

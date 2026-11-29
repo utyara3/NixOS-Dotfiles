@@ -42,7 +42,5 @@
     # Screenshots
     grim
     slurp
-
-    inputs.nectarlink.packages."${pkgs.stdenv.hostPlatform.system}".default
   ];
 }

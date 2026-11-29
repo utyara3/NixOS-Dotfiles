@@ -36,14 +36,14 @@ in
       key = "Mod+A";
       command = [ "AyuGram" ];
     }
-    {
-      key = "F12";
-      command = [
-        "voxtype"
-        "record"
-        "toggle"
-      ];
-    }
+    # {
+    #   key = "F12";
+    #   command = [
+    #     "voxtype"
+    #     "record"
+    #     "toggle"
+    #   ];
+    # }
     {
       key = "Mod+T";
       command = [ apps.terminal ];
