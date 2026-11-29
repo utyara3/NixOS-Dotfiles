@@ -1,6 +1,6 @@
 # home/packages/core.nix
 
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -42,5 +42,7 @@
     # Screenshots
     grim
     slurp
+
+    super-productivity
   ];
 }
