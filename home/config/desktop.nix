@@ -80,7 +80,11 @@ in
     }
     {
       key = "Mod+Shift+R";
-      command = [ apps.music ];
+      command = [
+        apps.terminal
+        "-e"
+        apps.music
+      ];
     }
     {
       key = "Mod+C";
