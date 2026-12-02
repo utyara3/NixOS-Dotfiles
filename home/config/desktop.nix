@@ -5,6 +5,7 @@ let
     fileManagerFirst = "luciole";
     fileManagerSecond = "thunar";
     browser = "zen-beta";
+    music = "rmpc";
   };
 in
 {
@@ -76,6 +77,10 @@ in
         "panel-toggle"
         "launcher"
       ];
+    }
+    {
+      key = "Mod+Shift+R";
+      command = [ apps.music ];
     }
     {
       key = "Mod+C";
