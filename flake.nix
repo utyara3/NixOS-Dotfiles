@@ -45,6 +45,11 @@
       url = "github:gmodena/nix-flatpak";
     };
 
+    fjord-launcher = {
+      url = "github:hero-persson/FjordLauncherUnlocked";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # voxtype = {
     #   url = "github:peteonrails/voxtype";
     # };

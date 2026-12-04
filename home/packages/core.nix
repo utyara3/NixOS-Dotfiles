@@ -1,6 +1,6 @@
 # home/packages/core.nix
 
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -44,5 +44,8 @@
     slurp
 
     super-productivity
+
+    inputs.fjord-launcher.packages.${pkgs.stdenv.hostPlatform.system}.default
+
   ];
 }
