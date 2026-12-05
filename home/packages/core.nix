@@ -48,8 +48,9 @@
     (inputs.fjord-launcher.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
       additionalLibs = with pkgs; [
         glfw3-minecraft
-        libGL
-        mesa
+      ];
+      additionalPrograms = with pkgs; [
+        zenity
       ];
     })
 
