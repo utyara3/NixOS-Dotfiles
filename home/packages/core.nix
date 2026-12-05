@@ -48,10 +48,9 @@
     (inputs.fjord-launcher.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
       jdks = [ pkgs.jdk21 ];
       additionalLibs = with pkgs; [
-        glfw3-minecraft
+        glfw
         libGL
         vulkan-loader
-        wayland
       ];
       additionalPrograms = with pkgs; [
         zenity
