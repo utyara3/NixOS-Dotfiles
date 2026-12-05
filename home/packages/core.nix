@@ -43,17 +43,8 @@
     grim
     slurp
 
+    inputs.prism-cracked.packages.${pkgs.system}.default
+
     super-productivity
-
-    (inputs.fjord-launcher.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-      jdks = [ pkgs.jdk21 ];
-      additionalLibs = with pkgs; [
-        glfw
-      ];
-      additionalPrograms = with pkgs; [
-        zenity
-      ];
-    })
-
   ];
 }
