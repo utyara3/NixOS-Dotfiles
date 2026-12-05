@@ -49,8 +49,6 @@
       jdks = [ pkgs.jdk21 ];
       additionalLibs = with pkgs; [
         glfw
-        libGL
-        vulkan-loader
       ];
       additionalPrograms = with pkgs; [
         zenity
