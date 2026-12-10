@@ -40,16 +40,16 @@ let
     "Mod+Ctrl+Minus" = "window-modify-height-down -0.05";
     "Mod+Ctrl+Equal" = "window-modify-height-down 0.05";
 
-    "Mod+1" = "workspace-switch 1";
-    "Mod+2" = "workspace-switch 2";
-    "Mod+3" = "workspace-switch 3";
-    "Mod+4" = "workspace-switch 4";
-    "Mod+5" = "workspace-switch 5";
-    "Mod+6" = "workspace-switch 6";
-    "Mod+7" = "workspace-switch 7";
-    "Mod+8" = "workspace-switch 8";
-    "Mod+9" = "workspace-switch 9";
-    "Mod+0" = "workspace-switch 10";
+    "Mod+1" = "workspace-switch --index 1";
+    "Mod+2" = "workspace-switch --index 2";
+    "Mod+3" = "workspace-switch --index 3";
+    "Mod+4" = "workspace-switch --index 4";
+    "Mod+5" = "workspace-switch --index 5";
+    "Mod+6" = "workspace-switch --index 6";
+    "Mod+7" = "workspace-switch --index 7";
+    "Mod+8" = "workspace-switch --index 8";
+    "Mod+9" = "workspace-switch --index 9";
+    "Mod+0" = "workspace-switch --index 10";
 
     "Mod+Shift+1" = "column-move-to-workspace 1";
     "Mod+Shift+2" = "column-move-to-workspace 2";
